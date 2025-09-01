@@ -1,34 +1,44 @@
+//---------- REFERENCES ----------
 const form = document.querySelector('form')
 const nameDiv = document.querySelector('#nameDiv')
-const presentationDiv = document.querySelector('#resultDiv')
+const presentationDiv = document.querySelector('#presentationDiv')
+const boldName = document.querySelector('#boldName')
+const welcomeDiv = document.querySelector('#welcomeDiv')
+const banditLangugaeDiv = document.querySelector('#banditLanguageDiv')
 
+//---------- REGULAR EXPRESSIONS ----------
+const allowedCharRegEx = /^[\p{L}\s-]+$/u; // Matches all charachters that Unicode classifies as letters, plus whitespace and -.
+
+const justLettersRegEx = /\p{L}+/gu // Matches all charachters that Unicode classifies as letters.
+
+//---------- EVENT LISTENERS ----------
 form.addEventListener('submit', (event) => {
   event.preventDefault()
   const submittedName = event.target[0].value
-  printWelcomeMessage(submittedName)
+  if (allowedCharRegEx.test(submittedName)) {
+    printWelcomeMessage(submittedName)  
+  }
 })
 
+//---------- FUNCTIONS ----------
 function printWelcomeMessage(name) {
   const trimmedName = name.trim()
   const numberOfLetters = countLetters(trimmedName)
   const banditLanguageName = banditLanguageConversion(trimmedName)
 
-  presentationDiv.innerHTML = ''
+  boldName.textContent = `Välkommen ${trimmedName}!`
+  welcomeDiv.textContent = `Det var ett vackert namn! Det innehåller ${numberOfLetters} bokstäver.`
 
-  const welcomeDiv = document.createElement('div')
-  welcomeDiv.textContent = `${trimmedName}! Det var ett vackert namn! Det innehåller ${numberOfLetters} bokstäver.`
-
-  const banditLangugaeDiv = document.createElement('div')
-  banditLangugaeDiv.textContent = `Ditt namn skrivs så här på rövarspråket: ${banditLanguageName}`
-
-  presentationDiv.append(welcomeDiv, banditLangugaeDiv)
+  banditLangugaeDiv.innerHTML = `
+    <div class="jollyroger">🏴‍☠️</div>
+    <div>Ditt namn skrivs så här på rövarspråket: <span>${banditLanguageName}</span></div>
+    <div class="jollyroger">🏴‍☠️</div>`
 }
 
 function countLetters(name) {
-  const lettersRegEx = /\p{L}+/gu // Matches all charachters that Unicode classifies as letters.
   let numberOfLetters = 0
 
-  const justLettersArray = name.match(lettersRegEx)
+  const justLettersArray = name.match(justLettersRegEx)
 
   for (const element of justLettersArray) {
     numberOfLetters += element.length
@@ -49,5 +59,7 @@ function banditLanguageConversion(name) {
       banditLanguageName += char
     }
   }
-  return banditLanguageName
+  const lowerCaseName = banditLanguageName.toLowerCase()
+  const transformedName = lowerCaseName.charAt(0).toUpperCase() + lowerCaseName.slice(1)
+  return transformedName
 }
