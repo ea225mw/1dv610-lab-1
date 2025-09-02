@@ -16,18 +16,25 @@ form.addEventListener('submit', (event) => {
   event.preventDefault()
   const submittedName = event.target[0].value
   if (allowedCharRegEx.test(submittedName)) {
-    printWelcomeMessage(submittedName)  
+    printWelcomeMessage(submittedName)
   }
 })
 
 //---------- FUNCTIONS ----------
+
+/**
+ * Prints different messages regarding the submitted name.
+ * 
+ * @param {String} name - The submitted name.
+ */
 function printWelcomeMessage(name) {
   const trimmedName = name.trim()
   const numberOfLetters = countLetters(trimmedName)
   const banditLanguageName = banditLanguageConversion(trimmedName)
+  const reversedName = reverseLetterOrder(name)
 
   boldName.textContent = `Välkommen ${trimmedName}!`
-  welcomeDiv.textContent = `Det var ett vackert namn! Det innehåller ${numberOfLetters} bokstäver.`
+  welcomeDiv.textContent = `Det var ett vackert namn! Det innehåller ${numberOfLetters} bokstäver. Och läses det baklänges blir det ${reversedName}.`
 
   banditLangugaeDiv.innerHTML = `
     <div class="jollyroger">🏴‍☠️</div>
@@ -35,9 +42,16 @@ function printWelcomeMessage(name) {
     <div class="jollyroger">🏴‍☠️</div>`
 }
 
+/**
+ * Counts the number of letters in the submitted name. Dashes, whitespaces or other characters than letters is excluded.
+ * 
+ * @param {String} name - The submitted name.
+ * @returns {Number} - The number of letters in the name.
+ */
 function countLetters(name) {
   let numberOfLetters = 0
 
+  // match() returns an array with the parts of the name that is letters. For example, "Eva-Maria" would result in this array: ["Eva", "Maria"]
   const justLettersArray = name.match(justLettersRegEx)
 
   for (const element of justLettersArray) {
@@ -46,6 +60,12 @@ function countLetters(name) {
   return numberOfLetters
 }
 
+/**
+ * Converts the submitted name into "Bandit Language" ("Rövarspråket" in Swedish.)
+ * 
+ * @param {String} name - The submitted name.
+ * @returns {String} - The converted name.
+ */
 function banditLanguageConversion(name) {
   const consonantsRegEx = /[BCDFGHJKLMNPQRSTVXZbcdfghjklmnpqrstvxz]/g
 
@@ -60,6 +80,23 @@ function banditLanguageConversion(name) {
     }
   }
   const lowerCaseName = banditLanguageName.toLowerCase()
-  const transformedName = lowerCaseName.charAt(0).toUpperCase() + lowerCaseName.slice(1)
-  return transformedName
+  return lowerCaseName.charAt(0).toUpperCase() + lowerCaseName.slice(1)
+}
+
+/**
+ * Reverses the name.
+ * 
+ * @param {String} name - The submitted name.
+ * @returns {String} - The reversed name.
+ */
+function reverseLetterOrder(name) {
+  const nameArray = Array.from(name)
+  const reversedNameArray = nameArray.reverse()
+  let reversedNameString = ''
+
+  reversedNameArray.forEach((letter) => {
+    reversedNameString += letter.toLowerCase()
+  })
+
+  return reversedNameString.charAt(0).toUpperCase() + reversedNameString.slice(1)
 }
