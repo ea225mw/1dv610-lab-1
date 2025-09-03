@@ -5,6 +5,7 @@ const presentationDiv = document.querySelector('#presentationDiv')
 const boldName = document.querySelector('#boldName')
 const welcomeDiv = document.querySelector('#welcomeDiv')
 const banditLangugaeDiv = document.querySelector('#banditLanguageDiv')
+const inputElement = document.querySelector('input')
 
 //---------- REGULAR EXPRESSIONS ----------
 const allowedCharRegEx = /^[\p{L}\s-]+$/u; // Matches all charachters that Unicode classifies as letters, plus whitespace and -.
@@ -16,7 +17,7 @@ form.addEventListener('submit', (event) => {
   event.preventDefault()
   const submittedName = event.target[0].value
   if (allowedCharRegEx.test(submittedName)) {
-    printWelcomeMessage(submittedName)
+    printWelcomeMessage(submittedName.trim())
   }
 })
 
@@ -28,18 +29,23 @@ form.addEventListener('submit', (event) => {
  * @param {String} name - The submitted name.
  */
 function printWelcomeMessage(name) {
-  const trimmedName = name.trim()
-  const numberOfLetters = countLetters(trimmedName)
-  const banditLanguageName = banditLanguageConversion(trimmedName)
+  const numberOfLetters = countLetters(name)
+  const banditLanguageName = convertToBanditLanguage(name)
   const reversedName = reverseLetterOrder(name)
 
-  boldName.textContent = `Välkommen ${trimmedName}!`
-  welcomeDiv.textContent = `Det var ett vackert namn! Det innehåller ${numberOfLetters} bokstäver. Och läses det baklänges blir det ${reversedName}.`
+  boldName.textContent = `Välkommen ${name}!`
+  welcomeDiv.innerHTML = `
+  <div>
+    Det var ett vackert namn! Det innehåller ${numberOfLetters} bokstäver och läses det baklänges blir det <span>${reversedName}.</span>
+  </div>`
+
 
   banditLangugaeDiv.innerHTML = `
     <div class="jollyroger">🏴‍☠️</div>
     <div>Ditt namn skrivs så här på rövarspråket: <span>${banditLanguageName}</span></div>
     <div class="jollyroger">🏴‍☠️</div>`
+
+  inputElement.value = ''
 }
 
 /**
@@ -51,7 +57,8 @@ function printWelcomeMessage(name) {
 function countLetters(name) {
   let numberOfLetters = 0
 
-  // match() returns an array with the parts of the name that is letters. For example, "Eva-Maria" would result in this array: ["Eva", "Maria"]
+  // match() returns an array with the parts of the name that is letters. 
+  // For example, "Eva-Maria" would result in this array: ["Eva", "Maria"]
   const justLettersArray = name.match(justLettersRegEx)
 
   for (const element of justLettersArray) {
@@ -66,7 +73,7 @@ function countLetters(name) {
  * @param {String} name - The submitted name.
  * @returns {String} - The converted name.
  */
-function banditLanguageConversion(name) {
+function convertToBanditLanguage(name) {
   const consonantsRegEx = /[BCDFGHJKLMNPQRSTVXZbcdfghjklmnpqrstvxz]/g
 
   let banditLanguageName = ''
@@ -79,8 +86,32 @@ function banditLanguageConversion(name) {
       banditLanguageName += char
     }
   }
+
   const lowerCaseName = banditLanguageName.toLowerCase()
-  return lowerCaseName.charAt(0).toUpperCase() + lowerCaseName.slice(1)
+
+  if (banditLanguageName.includes(' ')) {
+    return makeFirstLetterUpperCase(lowerCaseName)
+  } else {
+    return lowerCaseName.charAt(0).toUpperCase() + lowerCaseName.slice(1)
+  }
+}
+
+/**
+ * Makes the first letters in names that includes whitespaces upper-case.
+ * 
+ * @param {String} name - The name to be transformed.
+ * @returns {String} - The tranformed name.
+ */
+function makeFirstLetterUpperCase(name) {
+  let transformedName = ''
+  const splittedName = name.split(' ')
+  splittedName.forEach((element) => {
+    const char = element.charAt(0)
+    const newString = element.replace(char, char.toUpperCase())
+    transformedName += newString + ' '
+  })
+
+  return transformedName.trim()
 }
 
 /**
@@ -98,5 +129,12 @@ function reverseLetterOrder(name) {
     reversedNameString += letter.toLowerCase()
   })
 
+  if (reversedNameString.includes(' ')) {
+    const test = makeFirstLetterUpperCase(reversedNameString)
+    return test
+  }
+
   return reversedNameString.charAt(0).toUpperCase() + reversedNameString.slice(1)
 }
+
+inputElement.focus()
